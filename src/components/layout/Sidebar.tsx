@@ -1,11 +1,13 @@
 "use client";
 
 import { Link } from "react-router-dom";
-import { Home, Users, DollarSign, FileText } from "lucide-react";
+import { Home, Users, DollarSign, FileText, Wallet } from "lucide-react"; // Added Wallet icon
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { useLocation } from "react-router-dom"; // Import useLocation
 
 const Sidebar = () => {
+  const location = useLocation(); // Use useLocation hook
   const navItems = [
     {
       name: "Dashboard",
@@ -16,6 +18,11 @@ const Sidebar = () => {
       name: "Moradores",
       href: "/residents",
       icon: Users,
+    },
+    {
+      name: "Mensalidades", // New item
+      href: "/condo-fees",
+      icon: Wallet, // New icon
     },
     {
       name: "Finanças",

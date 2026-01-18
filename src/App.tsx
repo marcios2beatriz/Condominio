@@ -9,6 +9,7 @@ import DashboardLayout from "./components/layout/DashboardLayout";
 import ResidentsPage from "./pages/ResidentsPage";
 import FinancesPage from "./pages/FinancesPage";
 import ReportsPage from "./pages/ReportsPage";
+import CondoFeesPage from "./pages/CondoFeesPage"; // New import
 
 const queryClient = new QueryClient();
 
@@ -23,6 +24,7 @@ const App = () => (
             <Route index element={<Index />} />
             <Route path="residents" element={<ResidentsPage />} />
             <Route path="finances" element={<FinancesPage />} />
+            <Route path="condo-fees" element={<CondoFeesPage />} /> {/* New route */}
             <Route path="reports" element={<ReportsPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           </Route>

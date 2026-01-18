@@ -17,16 +17,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import ResidentForm from "@/components/ResidentForm";
+import ResidentForm, { ResidentFormValues } from "@/components/ResidentForm";
 import { Pencil, Trash2 } from "lucide-react";
 import { showSuccess, showError } from "@/utils/toast";
 
-interface Resident {
+export interface Resident extends ResidentFormValues {
   id: string;
-  name: string;
-  unit: string;
-  email?: string;
-  phone?: string;
 }
 
 const ResidentsPage = () => {
@@ -49,7 +45,7 @@ const ResidentsPage = () => {
     showSuccess("Morador excluído com sucesso!");
   };
 
-  const handleSaveResident = (data: Omit<Resident, "id">) => {
+  const handleSaveResident = (data: ResidentFormValues) => {
     if (editingResident) {
       setResidents((prevResidents) =>
         prevResidents.map((r) => (r.id === editingResident.id ? { ...r, ...data } : r))
@@ -96,6 +92,7 @@ const ResidentsPage = () => {
                 <TableHead>Unidade</TableHead>
                 <TableHead>E-mail</TableHead>
                 <TableHead>Telefone</TableHead>
+                <TableHead>Mensalidade</TableHead> {/* New column */}
                 <TableHead className="text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
@@ -106,6 +103,9 @@ const ResidentsPage = () => {
                   <TableCell>{resident.unit}</TableCell>
                   <TableCell>{resident.email || "-"}</TableCell>
                   <TableCell>{resident.phone || "-"}</TableCell>
+                  <TableCell>
+                    {resident.monthlyFee?.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) || "R$0,00"}
+                  </TableCell> {/* Display monthly fee */}
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"
