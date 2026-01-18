@@ -5,7 +5,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Printer } from "lucide-react";
+import { Printer, Share2 } from "lucide-react"; // Added Share2 icon
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface ReceiptModalProps {
   isOpen: boolean;
@@ -24,6 +30,30 @@ const ReceiptModal = ({ isOpen, onClose, paymentDetails }: ReceiptModalProps) =>
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleShareEmail = () => {
+    const subject = encodeURIComponent(`Recibo de Mensalidade - CondoManager - ${paymentDetails.monthYear}`);
+    const body = encodeURIComponent(
+      `Prezado(a) ${paymentDetails.residentName},\n\n` +
+      `Segue o recibo de pagamento da mensalidade do condomínio.\n\n` +
+      `Referência: ${paymentDetails.monthYear}\n` +
+      `Unidade: ${paymentDetails.unit}\n` +
+      `Valor Recebido: ${paymentDetails.amount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}\n` +
+      `Data do Pagamento: ${format(paymentDetails.paymentDate, "dd/MM/yyyy", { locale: ptBR })}\n\n` +
+      `Atenciosamente,\nCondoManager`
+    );
+    window.open(`mailto:?subject=${subject}&body=${body}`);
+  };
+
+  const handleShareWhatsApp = () => {
+    const message = encodeURIComponent(
+      `Olá ${paymentDetails.residentName}! Segue o recibo da sua mensalidade do condomínio para ${paymentDetails.monthYear}. ` +
+      `Valor: ${paymentDetails.amount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}, ` +
+      `Pago em: ${format(paymentDetails.paymentDate, "dd/MM/yyyy", { locale: ptBR })}. Obrigado!`
+    );
+    // Using wa.me for broader compatibility (web and app)
+    window.open(`https://wa.me/?text=${message}`, '_blank');
   };
 
   return (
@@ -73,6 +103,21 @@ const ReceiptModal = ({ isOpen, onClose, paymentDetails }: ReceiptModalProps) =>
           <Button onClick={handlePrint}>
             <Printer className="h-4 w-4 mr-2" /> Imprimir
           </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">
+                <Share2 className="h-4 w-4 mr-2" /> Compartilhar
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleShareEmail}>
+                Enviar por E-mail
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleShareWhatsApp}>
+                Enviar por WhatsApp
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </DialogContent>
     </Dialog>
