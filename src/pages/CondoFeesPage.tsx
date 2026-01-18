@@ -12,9 +12,9 @@ import {
 } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { showSuccess, showError } from "@/utils/toast";
-import { format, getMonth, getYear, setMonth, setYear } from "date-fns";
+import { format, getMonth, getYear, setMonth, setYear, isBefore, isSameMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CheckCircle, XCircle, ReceiptText } from "lucide-react";
+import { CheckCircle, XCircle, ReceiptText, Clock } from "lucide-react"; // Added Clock icon
 import ReceiptModal from "@/components/ReceiptModal";
 import { Resident } from "./ResidentsPage"; // Assuming ResidentsPage exports Resident interface
 
@@ -43,6 +43,7 @@ const CondoFeesPage = () => {
   const residents = MOCK_RESIDENTS;
 
   const currentMonthYear = format(currentDate, "yyyy-MM");
+  const today = new Date();
 
   const handleMonthChange = (value: string) => {
     const [year, month] = value.split('-').map(Number);
@@ -98,6 +99,16 @@ const CondoFeesPage = () => {
         label: format(month, "MMMM 'de' yyyy", { locale: ptBR }),
       });
     }
+    // Add next 3 months for future planning
+    for (let i = 1; i <= 3; i++) {
+      const month = setMonth(today, getMonth(today) + i);
+      options.unshift({ // Add to the beginning to show future months first
+        value: format(month, "yyyy-MM"),
+        label: format(month, "MMMM 'de' yyyy", { locale: ptBR }),
+      });
+    }
+    // Sort options by date, most recent first
+    options.sort((a, b) => new Date(b.value).getTime() - new Date(a.value).getTime());
     return options;
   }, []);
 
@@ -134,58 +145,77 @@ const CondoFeesPage = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {residents.map((resident) => (
-                <TableRow key={resident.id}>
-                  <TableCell className="font-medium">{resident.name}</TableCell>
-                  <TableCell>{resident.unit}</TableCell>
-                  <TableCell>
-                    {resident.monthlyFee?.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) || "R$0,00"}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    {isPaid(resident.id) ? (
-                      <span className="inline-flex items-center text-green-600">
-                        <CheckCircle className="h-4 w-4 mr-1" /> Pago
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center text-red-600">
-                        <XCircle className="h-4 w-4 mr-1" /> Pendente
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {!isPaid(resident.id) ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleMarkAsPaid(resident)}
-                        disabled={!resident.monthlyFee || resident.monthlyFee <= 0}
-                      >
-                        Marcar como Pago
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          const payment = getPaymentRecord(resident.id);
-                          if (payment) {
-                            setReceiptDetails({
-                              residentName: resident.name,
-                              unit: resident.unit,
-                              amount: payment.amount,
-                              monthYear: format(currentDate, "MMMM 'de' yyyy", { locale: ptBR }),
-                              paymentDate: payment.paidDate,
-                            });
-                            setIsReceiptModalOpen(true);
-                          }
-                        }}
-                      >
-                        <ReceiptText className="h-4 w-4 mr-2" /> Ver Recibo
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {residents.map((resident) => {
+                const paid = isPaid(resident.id);
+                const isPastMonth = isBefore(currentDate, today) && !isSameMonth(currentDate, today);
+                const isCurrentOrFutureMonth = isSameMonth(currentDate, today) || isBefore(today, currentDate);
+
+                let statusComponent;
+                if (paid) {
+                  statusComponent = (
+                    <span className="inline-flex items-center text-green-600">
+                      <CheckCircle className="h-4 w-4 mr-1" /> Pago
+                    </span>
+                  );
+                } else if (isPastMonth) {
+                  statusComponent = (
+                    <span className="inline-flex items-center text-red-600">
+                      <Clock className="h-4 w-4 mr-1" /> Em Atraso
+                    </span>
+                  );
+                } else { // Current or future month, not paid
+                  statusComponent = (
+                    <span className="inline-flex items-center text-yellow-600">
+                      <XCircle className="h-4 w-4 mr-1" /> Pendente
+                    </span>
+                  );
+                }
+
+                return (
+                  <TableRow key={resident.id}>
+                    <TableCell className="font-medium">{resident.name}</TableCell>
+                    <TableCell>{resident.unit}</TableCell>
+                    <TableCell>
+                      {resident.monthlyFee?.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) || "R$0,00"}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {statusComponent}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {!paid ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleMarkAsPaid(resident)}
+                          disabled={!resident.monthlyFee || resident.monthlyFee <= 0}
+                        >
+                          Marcar como Pago
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            const payment = getPaymentRecord(resident.id);
+                            if (payment) {
+                              setReceiptDetails({
+                                residentName: resident.name,
+                                unit: resident.unit,
+                                amount: payment.amount,
+                                monthYear: format(currentDate, "MMMM 'de' yyyy", { locale: ptBR }),
+                                paymentDate: payment.paidDate,
+                              });
+                              setIsReceiptModalOpen(true);
+                            }
+                          }}
+                        >
+                          <ReceiptText className="h-4 w-4 mr-2" /> Ver Recibo
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>
