@@ -2,6 +2,7 @@
 
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Users, DollarSign, FileText } from "lucide-react"; // Adicionado: Importação dos ícones
 
 const Index = () => {
   return (
